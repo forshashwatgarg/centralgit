@@ -362,3 +362,175 @@ public class ShashwatIN {
     }
 }
 
+import java.util.*;
+
+class Restaurant {
+    int id;
+    String name;
+    String location;
+    int availableTables;
+
+    Restaurant(int id, String name, String location, int availableTables) {
+        this.id = id;
+        this.name = name;
+        this.location = location;
+        this.availableTables = availableTables;
+    }
+}
+
+class Booking {
+    String customerName;
+    int restaurantId;
+    int tableCount;
+
+    Booking(String customerName, int restaurantId, int tableCount) {
+        this.customerName = customerName;
+        this.restaurantId = restaurantId;
+        this.tableCount = tableCount;
+    }
+}
+
+public class EaseBooking {
+
+    static ArrayList<Restaurant> restaurants = new ArrayList<>();
+    static ArrayList<Booking> bookings = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        restaurants.add(new Restaurant(1, "Spice Villa", "Delhi", 10));
+        restaurants.add(new Restaurant(2, "Food Palace", "Mumbai", 8));
+        restaurants.add(new Restaurant(3, "Royal Dine", "Bangalore", 5));
+
+        while (true) {
+            System.out.println("\n===== Ease-Booking Restaurant System =====");
+            System.out.println("1. View Restaurants");
+            System.out.println("2. Book Table");
+            System.out.println("3. View Bookings");
+            System.out.println("4. Cancel Booking");
+            System.out.println("5. Exit");
+            System.out.print("Enter Choice: ");
+
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    viewRestaurants();
+                    break;
+
+                case 2:
+                    bookTable();
+                    break;
+
+                case 3:
+                    viewBookings();
+                    break;
+
+                case 4:
+                    cancelBooking();
+                    break;
+
+                case 5:
+                    System.out.println("Thank you for using Ease-Booking!");
+                    System.exit(0);
+
+                default:
+                    System.out.println("Invalid Choice!");
+            }
+        }
+    }
+
+    static void viewRestaurants() {
+        System.out.println("\n--- Restaurant List ---");
+
+        for (Restaurant r : restaurants) {
+            System.out.println("ID: " + r.id);
+            System.out.println("Name: " + r.name);
+            System.out.println("Location: " + r.location);
+            System.out.println("Available Tables: " + r.availableTables);
+            System.out.println("----------------------");
+        }
+    }
+
+    static void bookTable() {
+
+        System.out.print("\nEnter Your Name: ");
+        sc.nextLine();
+        String customerName = sc.nextLine();
+
+        System.out.print("Enter Restaurant ID: ");
+        int restaurantId = sc.nextInt();
+
+        System.out.print("Enter Number of Tables: ");
+        int tableCount = sc.nextInt();
+
+        for (Restaurant r : restaurants) {
+
+            if (r.id == restaurantId) {
+
+                if (r.availableTables >= tableCount) {
+
+                    r.availableTables -= tableCount;
+
+                    bookings.add(new Booking(customerName, restaurantId, tableCount));
+
+                    System.out.println("Booking Successful!");
+
+                } else {
+                    System.out.println("Not Enough Tables Available!");
+                }
+
+                return;
+            }
+        }
+
+        System.out.println("Restaurant Not Found!");
+    }
+
+    static void viewBookings() {
+
+        System.out.println("\n--- Booking Details ---");
+
+        if (bookings.size() == 0) {
+            System.out.println("No Bookings Found!");
+            return;
+        }
+
+        for (Booking b : bookings) {
+
+            System.out.println("Customer Name: " + b.customerName);
+            System.out.println("Restaurant ID: " + b.restaurantId);
+            System.out.println("Tables Booked: " + b.tableCount);
+            System.out.println("----------------------");
+        }
+    }
+
+    static void cancelBooking() {
+
+        System.out.print("\nEnter Customer Name to Cancel Booking: ");
+        sc.nextLine();
+        String name = sc.nextLine();
+
+        for (int i = 0; i < bookings.size(); i++) {
+
+            Booking b = bookings.get(i);
+
+            if (b.customerName.equalsIgnoreCase(name)) {
+
+                for (Restaurant r : restaurants) {
+
+                    if (r.id == b.restaurantId) {
+                        r.availableTables += b.tableCount;
+                    }
+                }
+
+                bookings.remove(i);
+
+                System.out.println("Booking Cancelled Successfully!");
+                return;
+            }
+        }
+
+        System.out.println("Booking Not Found!");
+    }
+}
