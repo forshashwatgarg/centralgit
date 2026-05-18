@@ -1,0 +1,364 @@
+Shashwatin · JAVA
+Copy
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+ 
+// ==================== MODEL CLASSES ====================
+ 
+class Room {
+    private int roomNumber;
+    private String type;
+    private double pricePerNight;
+    private boolean isAvailable;
+ 
+    public Room(int roomNumber, String type, double pricePerNight) {
+        this.roomNumber = roomNumber;
+        this.type = type;
+        this.pricePerNight = pricePerNight;
+        this.isAvailable = true;
+    }
+ 
+    public int getRoomNumber()             { return roomNumber; }
+    public String getType()                { return type; }
+    public double getPricePerNight()       { return pricePerNight; }
+    public boolean isAvailable()           { return isAvailable; }
+    public void setAvailable(boolean val)  { this.isAvailable = val; }
+ 
+    @Override
+    public String toString() {
+        return String.format("  Room %-4d | %-20s | ₹%-8.0f/night | %s",
+                roomNumber, type, pricePerNight,
+                isAvailable ? "✅ Available" : "❌ Booked");
+    }
+}
+ 
+class Guest {
+    private String name;
+    private String email;
+    private String phone;
+    private String idProof;
+ 
+    public Guest(String name, String email, String phone, String idProof) {
+        this.name    = name;
+        this.email   = email;
+        this.phone   = phone;
+        this.idProof = idProof;
+    }
+ 
+    public String getName()    { return name; }
+    public String getEmail()   { return email; }
+    public String getPhone()   { return phone; }
+    public String getIdProof() { return idProof; }
+ 
+    @Override
+    public String toString() {
+        return "Guest: " + name + " | Email: " + email + " | Phone: " + phone;
+    }
+}
+ 
+class Booking {
+    private static int counter = 1000;
+    private int bookingId;
+    private Guest guest;
+    private Room room;
+    private LocalDate checkIn;
+    private LocalDate checkOut;
+    private double totalAmount;
+    private String status;
+ 
+    public Booking(Guest guest, Room room, LocalDate checkIn, LocalDate checkOut) {
+        this.bookingId   = ++counter;
+        this.guest       = guest;
+        this.room        = room;
+        this.checkIn     = checkIn;
+        this.checkOut    = checkOut;
+        long nights      = ChronoUnit.DAYS.between(checkIn, checkOut);
+        this.totalAmount = nights * room.getPricePerNight();
+        this.status      = "CONFIRMED";
+    }
+ 
+    public int    getBookingId()            { return bookingId; }
+    public Guest  getGuest()                { return guest; }
+    public Room   getRoom()                 { return room; }
+    public String getStatus()               { return status; }
+    public void   setStatus(String status)  { this.status = status; }
+    public double getTotalAmount()          { return totalAmount; }
+    public LocalDate getCheckIn()           { return checkIn; }
+    public LocalDate getCheckOut()          { return checkOut; }
+ 
+    @Override
+    public String toString() {
+        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);
+        return "\n  ╔══════════════════════════════════════════╗\n" +
+               "  ║     🏨  SHASHWAT-IN BOOKING RECEIPT      ║\n" +
+               "  ╠══════════════════════════════════════════╣\n" +
+               "  ║  Booking ID   : " + String.format("%-24s", bookingId)     + "║\n" +
+               "  ║  Guest        : " + String.format("%-24s", guest.getName())  + "║\n" +
+               "  ║  Phone        : " + String.format("%-24s", guest.getPhone()) + "║\n" +
+               "  ║  Email        : " + String.format("%-24s", guest.getEmail()) + "║\n" +
+               "  ║  Room No      : " + String.format("%-24s", room.getRoomNumber()) + "║\n" +
+               "  ║  Room Type    : " + String.format("%-24s", room.getType())    + "║\n" +
+               "  ║  Check-In     : " + String.format("%-24s", checkIn)           + "║\n" +
+               "  ║  Check-Out    : " + String.format("%-24s", checkOut)          + "║\n" +
+               "  ║  Nights       : " + String.format("%-24s", nights)            + "║\n" +
+               "  ║  Total Amount : " + String.format("%-24s", "₹" + totalAmount) + "║\n" +
+               "  ║  Status       : " + String.format("%-24s", status)            + "║\n" +
+               "  ╚══════════════════════════════════════════╝\n";
+    }
+}
+ 
+// ==================== SERVICE CLASSES ====================
+ 
+class RoomService {
+    private List<Room> rooms = new ArrayList<>();
+ 
+    public RoomService() {
+        rooms.add(new Room(101, "Single Room",          1500));
+        rooms.add(new Room(102, "Single Room",          1500));
+        rooms.add(new Room(201, "Double Room",          2500));
+        rooms.add(new Room(202, "Double Room",          2500));
+        rooms.add(new Room(301, "Deluxe Room",          3500));
+        rooms.add(new Room(302, "Deluxe Room",          3500));
+        rooms.add(new Room(401, "Suite",                5000));
+        rooms.add(new Room(402, "Suite",                5000));
+        rooms.add(new Room(501, "Presidential Suite",  10000));
+    }
+ 
+    public List<Room> getAllRooms()          { return rooms; }
+ 
+    public List<Room> getAvailableRooms() {
+        List<Room> available = new ArrayList<>();
+        for (Room r : rooms) {
+            if (r.isAvailable()) available.add(r);
+        }
+        return available;
+    }
+ 
+    public Room getRoomByNumber(int number) {
+        for (Room r : rooms) {
+            if (r.getRoomNumber() == number) return r;
+        }
+        return null;
+    }
+ 
+    public void displayAllRooms() {
+        System.out.println("\n  ┌─────────────────────────────────────────────────────┐");
+        System.out.println("  │              🏨  SHASHWAT-IN ROOM LIST               │");
+        System.out.println("  └─────────────────────────────────────────────────────┘");
+        for (Room r : rooms) System.out.println(r);
+    }
+ 
+    public void displayAvailableRooms() {
+        System.out.println("\n  ┌─────────────────────────────────────────────────────┐");
+        System.out.println("  │           ✅  AVAILABLE ROOMS - SHASHWAT-IN          │");
+        System.out.println("  └─────────────────────────────────────────────────────┘");
+        List<Room> available = getAvailableRooms();
+        if (available.isEmpty()) {
+            System.out.println("  ⚠️  No rooms available at the moment.");
+        } else {
+            for (Room r : available) System.out.println(r);
+        }
+    }
+}
+ 
+class BookingService {
+    private List<Booking> bookings = new ArrayList<>();
+ 
+    public Booking createBooking(Guest guest, Room room, LocalDate checkIn, LocalDate checkOut) {
+        if (!room.isAvailable()) {
+            System.out.println("\n  ❌ Sorry! Room " + room.getRoomNumber() + " is not available.");
+            return null;
+        }
+        if (!checkOut.isAfter(checkIn)) {
+            System.out.println("\n  ❌ Check-out date must be after check-in date.");
+            return null;
+        }
+        Booking booking = new Booking(guest, room, checkIn, checkOut);
+        room.setAvailable(false);
+        bookings.add(booking);
+        System.out.println("\n  ✅ Booking Successful!");
+        System.out.println(booking);
+        return booking;
+    }
+ 
+    public boolean cancelBooking(int bookingId) {
+        for (Booking b : bookings) {
+            if (b.getBookingId() == bookingId) {
+                if (b.getStatus().equals("CANCELLED")) {
+                    System.out.println("\n  ⚠️  Booking " + bookingId + " is already cancelled.");
+                    return false;
+                }
+                b.setStatus("CANCELLED");
+                b.getRoom().setAvailable(true);
+                System.out.println("\n  ✅ Booking ID " + bookingId + " cancelled successfully.");
+                System.out.println("  Room " + b.getRoom().getRoomNumber() + " is now available.");
+                return true;
+            }
+        }
+        System.out.println("\n  ❌ Booking ID " + bookingId + " not found.");
+        return false;
+    }
+ 
+    public void displayAllBookings() {
+        System.out.println("\n  ┌─────────────────────────────────────────────────────┐");
+        System.out.println("  │            📋  ALL BOOKINGS - SHASHWAT-IN            │");
+        System.out.println("  └─────────────────────────────────────────────────────┘");
+        if (bookings.isEmpty()) {
+            System.out.println("  ⚠️  No bookings found.");
+        } else {
+            for (Booking b : bookings) System.out.println(b);
+        }
+    }
+ 
+    public List<Booking> getBookings() { return bookings; }
+}
+ 
+// ==================== MAIN CLASS ====================
+ 
+public class ShashwatIN {
+ 
+    static Scanner sc = new Scanner(System.in);
+    static RoomService roomService   = new RoomService();
+    static BookingService bookingService = new BookingService();
+ 
+    public static void main(String[] args) {
+        printWelcome();
+ 
+        boolean running = true;
+        while (running) {
+            printMenu();
+            System.out.print("  👉 Enter your choice: ");
+            int choice = getInt();
+ 
+            switch (choice) {
+                case 1 -> roomService.displayAllRooms();
+                case 2 -> roomService.displayAvailableRooms();
+                case 3 -> makeBooking();
+                case 4 -> cancelBooking();
+                case 5 -> bookingService.displayAllBookings();
+                case 6 -> runDemo();
+                case 0 -> {
+                    System.out.println("\n  🙏 Thank you for choosing SHASHWAT-IN. Have a great stay!\n");
+                    running = false;
+                }
+                default -> System.out.println("\n  ⚠️  Invalid choice. Please try again.");
+            }
+        }
+        sc.close();
+    }
+ 
+    static void printWelcome() {
+        System.out.println();
+        System.out.println("  ╔════════════════════════════════════════════════╗");
+        System.out.println("  ║                                                ║");
+        System.out.println("  ║        🏨  Welcome to  S H A S H W A T - I N  ║");
+        System.out.println("  ║             Hotel Management System            ║");
+        System.out.println("  ║                                                ║");
+        System.out.println("  ╚════════════════════════════════════════════════╝");
+    }
+ 
+    static void printMenu() {
+        System.out.println("\n  ┌──────────────────────────────┐");
+        System.out.println("  │         MAIN MENU            │");
+        System.out.println("  ├──────────────────────────────┤");
+        System.out.println("  │  1. View All Rooms           │");
+        System.out.println("  │  2. View Available Rooms     │");
+        System.out.println("  │  3. Book a Room              │");
+        System.out.println("  │  4. Cancel Booking           │");
+        System.out.println("  │  5. View All Bookings        │");
+        System.out.println("  │  6. Run Demo                 │");
+        System.out.println("  │  0. Exit                     │");
+        System.out.println("  └──────────────────────────────┘");
+    }
+ 
+    static void makeBooking() {
+        System.out.println("\n  ── 📝 NEW BOOKING ──");
+ 
+        System.out.print("  Guest Name    : ");
+        String name = sc.nextLine().trim();
+ 
+        System.out.print("  Email         : ");
+        String email = sc.nextLine().trim();
+ 
+        System.out.print("  Phone         : ");
+        String phone = sc.nextLine().trim();
+ 
+        System.out.print("  ID Proof      : ");
+        String idProof = sc.nextLine().trim();
+ 
+        roomService.displayAvailableRooms();
+        System.out.print("\n  Enter Room Number to Book: ");
+        int roomNo = getInt();
+ 
+        Room room = roomService.getRoomByNumber(roomNo);
+        if (room == null) {
+            System.out.println("  ❌ Room not found.");
+            return;
+        }
+ 
+        System.out.print("  Check-In  Date (YYYY-MM-DD): ");
+        LocalDate checkIn = getDate();
+ 
+        System.out.print("  Check-Out Date (YYYY-MM-DD): ");
+        LocalDate checkOut = getDate();
+ 
+        Guest guest = new Guest(name, email, phone, idProof);
+        bookingService.createBooking(guest, room, checkIn, checkOut);
+    }
+ 
+    static void cancelBooking() {
+        System.out.println("\n  ── ❌ CANCEL BOOKING ──");
+        System.out.print("  Enter Booking ID to Cancel: ");
+        int id = getInt();
+        bookingService.cancelBooking(id);
+    }
+ 
+    static void runDemo() {
+        System.out.println("\n  ── 🎬 RUNNING DEMO BOOKINGS ──");
+ 
+        Guest g1 = new Guest("Rahul Sharma", "rahul@gmail.com", "9876543210", "AADHAR-1234");
+        Guest g2 = new Guest("Priya Singh",  "priya@gmail.com", "9812345678", "PAN-AB1234");
+        Guest g3 = new Guest("Amit Verma",   "amit@gmail.com",  "9898989898", "DL-5678");
+ 
+        Room r1 = roomService.getRoomByNumber(201);
+        Room r2 = roomService.getRoomByNumber(401);
+        Room r3 = roomService.getRoomByNumber(501);
+ 
+        bookingService.createBooking(g1, r1, LocalDate.of(2026, 6, 1),  LocalDate.of(2026, 6, 4));
+        bookingService.createBooking(g2, r2, LocalDate.of(2026, 6, 5),  LocalDate.of(2026, 6, 8));
+        bookingService.createBooking(g3, r3, LocalDate.of(2026, 6, 10), LocalDate.of(2026, 6, 15));
+ 
+        System.out.println("\n  ── Cancelling first demo booking ──");
+        bookingService.cancelBooking(1001);
+ 
+        bookingService.displayAllBookings();
+        roomService.displayAvailableRooms();
+    }
+ 
+    // ── Helpers ──
+ 
+    static int getInt() {
+        try {
+            int val = Integer.parseInt(sc.nextLine().trim());
+            return val;
+        } catch (NumberFormatException e) {
+            System.out.println("  ⚠️  Invalid number. Defaulting to 0.");
+            return 0;
+        }
+    }
+ 
+    static LocalDate getDate() {
+        while (true) {
+            try {
+                return LocalDate.parse(sc.nextLine().trim());
+            } catch (Exception e) {
+                System.out.print("  ⚠️  Invalid date. Enter again (YYYY-MM-DD): ");
+            }
+        }
+    }
+}
+
