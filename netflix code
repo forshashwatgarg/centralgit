@@ -1,0 +1,92 @@
+import javax.swing.*;
+import java.awt.*;
+
+public class NetflixHomePage {
+
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Netflix Home Page");
+        frame.setSize(900, 600);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(null);
+
+        // Background
+        JPanel background = new JPanel();
+        background.setLayout(null);
+        background.setBounds(0, 0, 900, 600);
+        background.setBackground(Color.BLACK);
+
+        // Netflix Logo
+        JLabel logo = new JLabel("NETFLIX");
+        logo.setBounds(30, 20, 300, 50);
+        logo.setForeground(Color.RED);
+        logo.setFont(new Font("Arial", Font.BOLD, 35));
+        background.add(logo);
+
+        // Sign In Button
+        JButton signIn = new JButton("Sign In");
+        signIn.setBounds(750, 25, 100, 35);
+        signIn.setBackground(Color.RED);
+        signIn.setForeground(Color.WHITE);
+        background.add(signIn);
+
+        // Main Heading
+        JLabel heading = new JLabel("Unlimited movies, TV shows and more");
+        heading.setBounds(180, 180, 600, 50);
+        heading.setForeground(Color.WHITE);
+        heading.setFont(new Font("Arial", Font.BOLD, 28));
+        background.add(heading);
+
+        // Sub Heading
+        JLabel subHeading = new JLabel("Watch anywhere. Cancel anytime.");
+        subHeading.setBounds(280, 240, 400, 30);
+        subHeading.setForeground(Color.WHITE);
+        subHeading.setFont(new Font("Arial", Font.PLAIN, 22));
+        background.add(subHeading);
+
+        // Email Label
+        JLabel emailLabel = new JLabel("Ready to watch? Enter your email:");
+        emailLabel.setBounds(280, 300, 300, 30);
+        emailLabel.setForeground(Color.WHITE);
+        emailLabel.setFont(new Font("Arial", Font.PLAIN, 18));
+        background.add(emailLabel);
+
+        // Email Text Field
+        JTextField emailField = new JTextField();
+        emailField.setBounds(250, 350, 250, 40);
+        background.add(emailField);
+
+        // Get Started Button
+        JButton startButton = new JButton("Get Started");
+        startButton.setBounds(520, 350, 130, 40);
+        startButton.setBackground(Color.RED);
+        startButton.setForeground(Color.WHITE);
+        background.add(startButton);
+
+        // Movie Section
+        JLabel movies = new JLabel("Trending Now");
+        movies.setBounds(50, 450, 200, 30);
+        movies.setForeground(Color.WHITE);
+        movies.setFont(new Font("Arial", Font.BOLD, 24));
+        background.add(movies);
+
+        JButton movie1 = new JButton("Movie 1");
+        movie1.setBounds(50, 500, 120, 40);
+        background.add(movie1);
+
+        JButton movie2 = new JButton("Movie 2");
+        movie2.setBounds(200, 500, 120, 40);
+        background.add(movie2);
+
+        JButton movie3 = new JButton("Movie 3");
+        movie3.setBounds(350, 500, 120, 40);
+        background.add(movie3);
+
+        JButton movie4 = new JButton("Movie 4");
+        movie4.setBounds(500, 500, 120, 40);
+        background.add(movie4);
+
+        frame.add(background);
+        frame.setVisible(true);
+    }
+}
